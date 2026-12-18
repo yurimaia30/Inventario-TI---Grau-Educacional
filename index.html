@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventário e Manutenção de TI</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --warn: #ca8a04;
+      --warn-bg: #fef9c3;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header .sub { font-size: 0.85rem; color: #94a3b8; }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button, .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-light { background: #e2e8f0; color: var(--text); }
+    .btn-light:hover { background: #cbd5e1; }
+    .btn-danger { background: var(--err); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface);
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .stat-card .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .value { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .search-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select, textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .pc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--ok);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .pc-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15,23,42,0.08); }
+    .pc-card.status-manutencao { border-left-color: var(--warn); }
+    .pc-card.status-parado { border-left-color: var(--err); }
+
+    .pc-card-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .pc-name { font-weight: 700; font-size: 1rem; }
+    .pc-sector { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-err { background: var(--err-bg); color: var(--err); }
+
+    .pc-specs {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: #334155;
+      display: grid;
+      gap: 2px;
+    }
+    .pc-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.15rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .field.full { grid-column: 1 / -1; }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 20px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .log-list { display: grid; gap: 8px; margin-top: 12px; }
+    .log-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+    .log-item strong { color: var(--text); }
+    .log-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+      z-index: 100;
+    }
+    .toast.show { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media print {
+      header .header-actions, .tabs, .toolbar, footer, .modal-backdrop { display: none !important; }
+      body { background: #fff; }
+      .pc-card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Inventário e Manutenção de TI</h1>
+    <div class="sub">Controle de hardware, trocas de peças e upgrades por setor</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-light" onclick="carregarDados()">↻ Atualizar</button>
+    <button class="btn-light" onclick="window.print()">🖨 Imprimir</button>
+    <button class="btn-primary" onclick="abrirNovoPc()">+ Adicionar Computador</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">Total (no filtro)</div>
+      <div class="value" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Operacionais</div>
+      <div class="value" style="color:var(--ok)" id="stat-ok">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Em Manutenção / Peça</div>
+      <div class="value" style="color:var(--warn)" id="stat-warn">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Parados</div>
+      <div class="value" style="color:var(--err)" id="stat-err">0</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="sector-tabs"></div>
+
+  <div class="toolbar">
+    <div class="search-group">
+      <input type="text" id="search-input" placeholder="Buscar nome, CPU, RAM, SSD..." oninput="renderizar()" />
+      <select id="status-filter" onchange="renderizar()">
+        <option value="Todos">Todos os status</option>
+        <option value="Operacional">Operacional</option>
+        <option value="Em manutenção">Em manutenção</option>
+        <option value="Aguardando peça">Aguardando peça</option>
+        <option value="Parado">Parado</option>
+      </select>
+    </div>
+    <div style="font-size:0.82rem; color:var(--muted)" id="sync-status">Conectando...</div>
+  </div>
+
+  <div class="grid" id="pc-grid"></div>
+</div>
+
+<footer>
+  Sistema de Controle de TI — desenvolvido por Yuri Maia
+</footer>
+
+<!-- Modal de Ficha do Computador e Manutenções -->
+<div class="modal-backdrop" id="pc-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Ficha do Computador</h2>
+      <button class="btn-light" onclick="fecharModal()">✕ Fechar</button>
+    </div>
+
+    <form id="pc-form" onsubmit="salvarPc(event)">
+      <input type="hidden" id="pc-id" />
+      <div class="form-grid">
+        <div class="field">
+          <label>Nome / Etiqueta *</label>
+          <input type="text" id="pc-nome" required placeholder="Ex: LAB-01 ou SEC-01" />
+        </div>
+        <div class="field">
+          <label>Setor *</label>
+          <select id="pc-setor" required></select>
+        </div>
+        <div class="field">
+          <label>Status *</label>
+          <select id="pc-status" required>
+            <option value="Operacional">Operacional</option>
+            <option value="Em manutenção">Em manutenção</option>
+            <option value="Aguardando peça">Aguardando peça</option>
+            <option value="Parado">Parado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Processador (CPU)</label>
+          <input type="text" id="pc-cpu" placeholder="Ex: Core i5-10400" />
+        </div>
+        <div class="field">
+          <label>Placa-mãe</label>
+          <input type="text" id="pc-placa" placeholder="Ex: H410M" />
+        </div>
+        <div class="field">
+          <label>Memória RAM</label>
+          <input type="text" id="pc-ram" placeholder="Ex: 16 GB DDR4" />
+        </div>
+        <div class="field">
+          <label>Armazenamento</label>
+          <input type="text" id="pc-armazenamento" placeholder="Ex: SSD 480 GB" />
+        </div>
+        <div class="field">
+          <label>Fonte</label>
+          <input type="text" id="pc-fonte" placeholder="Ex: 500W" />
+        </div>
+        <div class="field">
+          <label>Monitor / Periféricos</label>
+          <input type="text" id="pc-monitor" placeholder="Ex: Monitor 22'', teclado, mouse" />
+        </div>
+        <div class="field full">
+          <label>Observações (programas instalados, rede, etc.)</label>
+          <textarea id="pc-obs" rows="2" placeholder="Ex: AutoCAD 2026 instalado, IP fixo..."></textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:14px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-danger" id="btn-delete-pc" onclick="excluirPc()" style="display:none;">Excluir PC</button>
+        <button type="submit" class="btn-primary">Salvar Ficha</button>
+      </div>
+    </form>
+
+    <div id="log-section" style="display:none;">
+      <div class="section-title">Registrar Troca de Peça / Upgrade / Manutenção</div>
+      <form id="log-form" onsubmit="salvarLog(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>Data *</label>
+            <input type="date" id="log-data" required />
+          </div>
+          <div class="field">
+            <label>Tipo *</label>
+            <select id="log-tipo" required>
+              <option value="Substituição (defeito)">Substituição (defeito)</option>
+              <option value="Upgrade (melhoria)">Upgrade (melhoria)</option>
+              <option value="Manutenção preventiva">Manutenção preventiva</option>
+              <option value="Formatação / Software">Formatação / Software</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Peça / Item *</label>
+            <input type="text" id="log-peca" required placeholder="Ex: SSD, RAM, Fonte" />
+          </div>
+          <div class="field">
+            <label>Novo status do PC *</label>
+            <select id="log-status" required>
+              <option value="Operacional">Operacional</option>
+              <option value="Em manutenção">Em manutenção</option>
+              <option value="Aguardando peça">Aguardando peça</option>
+              <option value="Parado">Parado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>De (peça antiga)</label>
+            <input type="text" id="log-de" placeholder="Ex: HD 500 GB" />
+          </div>
+          <div class="field">
+            <label>Para (peça nova)</label>
+            <input type="text" id="log-para" placeholder="Ex: SSD 512 GB NVMe" />
+          </div>
+          <div class="field full">
+            <label>Descrição / Motivo</label>
+            <input type="text" id="log-desc" placeholder="Detalhes da manutenção realizada" />
+          </div>
+        </div>
+        <div style="margin-top:10px; text-align:right;">
+          <button type="submit" class="btn-primary">+ Registrar no Histórico</button>
+        </div>
+      </form>
+
+      <div class="section-title">Histórico deste Equipamento</div>
+      <div class="log-list" id="log-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbykssTBDlFwHu9YyCMuoxvhw7TiQJ4r3rn3T0oe9hJTCVniKyEUBqK1tUZLnCfzItvS/exec";
+
+  const SETORES = [
+    "Todos",
+    "Laboratório de Informática",
+    "Secretaria",
+    "Pedagógico",
+    "Agência",
+    "Comercial",
+    "Salas de aula"
+  ];
+
+  let pcs = [];
+  let logs = [];
+  let setorAtivo = "Laboratório de Informática";
+  let pcAtualId = null;
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function montarAbasESelects() {
+    const tabsEl = document.getElementById('sector-tabs');
+    tabsEl.innerHTML = SETORES.map(s =>
+      `<button class="tab ${s === setorAtivo ? 'active' : ''}" onclick="selecionarSetor('${s}')">${s}</button>`
+    ).join('');
+
+    const selectSetor = document.getElementById('pc-setor');
+    selectSetor.innerHTML = SETORES.filter(s => s !== 'Todos').map(s =>
+      `<option value="${s}">${s}</option>`
+    ).join('');
+  }
+
+  function selecionarSetor(s) {
+    setorAtivo = s;
+    montarAbasESelects();
+    renderizar();
+  }
+
+  async function carregarDados() {
+    const statusEl = document.getElementById('sync-status');
+    if (!SCRIPT_URL || SCRIPT_URL.includes("COLE_SUA_URL_AQUI")) {
+      statusEl.textContent = "⚠ Configure a SCRIPT_URL no código";
+      return;
+    }
+    statusEl.textContent = "Carregando dados...";
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Erro ao ler dados");
+      pcs = data.pcs || [];
+      logs = data.logs || [];
+      statusEl.textContent = `Sincronizado (${pcs.length} máquinas)`;
+      renderizar();
+    } catch (err) {
+      statusEl.textContent = "Erro de conexão";
+      toast("Erro: " + err.message);
+    }
+  }
+
+  function getStatusClass(status) {
+    if (status === 'Operacional') return { card: '', badge: 'badge-ok' };
+    if (status === 'Parado') return { card: 'status-parado', badge: 'badge-err' };
+    return { card: 'status-manutencao', badge: 'badge-warn' };
+  }
+
+  function renderizar() {
+    const busca = document.getElementById('search-input').value.toLowerCase().trim();
+    const filtroStatus = document.getElementById('status-filter').value;
+
+    const filtrados = pcs.filter(pc => {
+      const okSetor = setorAtivo === 'Todos' || pc.setor === setorAtivo;
+      const okStatus = filtroStatus === 'Todos' || pc.status === filtroStatus;
+      const texto = `${pc.nome} ${pc.setor} ${pc.cpu} ${pc.ram} ${pc.armazenamento} ${pc.observacoes}`.toLowerCase();
+      const okBusca = !busca || texto.includes(busca);
+      return okSetor && okStatus && okBusca;
+    });
+
+    document.getElementById('stat-total').textContent = filtrados.length;
+    document.getElementById('stat-ok').textContent = filtrados.filter(p => p.status === 'Operacional').length;
+    document.getElementById('stat-warn').textContent = filtrados.filter(p => p.status === 'Em manutenção' || p.status === 'Aguardando peça').length;
+    document.getElementById('stat-err').textContent = filtrados.filter(p => p.status === 'Parado').length;
+
+    const grid = document.getElementById('pc-grid');
+    if (filtrados.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <strong>Nenhum computador cadastrado neste filtro.</strong><br/>
+          Clique em <b>+ Adicionar Computador</b> para cadastrar o primeiro equipamento de ${setorAtivo}.
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtrados.map(pc => {
+      const cls = getStatusClass(pc.status);
+      const qtdLogs = logs.filter(l => String(l.pc_id) === String(pc.id)).length;
+      return `
+        <div class="pc-card ${cls.card}" onclick="abrirPc('${pc.id}')">
+          <div class="pc-card-top">
+            <div>
+              <div class="pc-name">${pc.nome}</div>
+              <div class="pc-sector">${pc.setor}</div>
+            </div>
+            <span class="badge ${cls.badge}">${pc.status}</span>
+          </div>
+          <div class="pc-specs">
+            <div><b>CPU:</b> ${pc.cpu || '—'}</div>
+            <div><b>RAM:</b> ${pc.ram || '—'}</div>
+            <div><b>SSD/HD:</b> ${pc.armazenamento || '—'}</div>
+          </div>
+          <div class="pc-footer">
+            <span>${qtdLogs} registro(s)</span>
+            <span>${pc.atualizado_em || ''}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function abrirNovoPc() {
+    pcAtualId = null;
+    document.getElementById('modal-title').textContent = 'Novo Computador';
+    document.getElementById('pc-form').reset();
+    document.getElementById('pc-id').value = '';
+    document.getElementById('pc-setor').value = setorAtivo === 'Todos' ? 'Secretaria' : setorAtivo;
+    document.getElementById('btn-delete-pc').style.display = 'none';
+    document.getElementById('log-section').style.display = 'none';
+    document.getElementById('pc-modal').classList.add('open');
+  }
+
+  function abrirPc(id) {
+    const pc = pcs.find(p => String(p.id) === String(id));
+    if (!pc) return;
+    pcAtualId = pc.id;
+    document.getElementById('modal-title').textContent = `Ficha: ${pc.nome}`;
+    document.getElementById('pc-id').value = pc.id;
+    document.getElementById('pc-nome').value = pc.nome;
+    document.getElementById('pc-setor').value = pc.setor;
+    document.getElementById('pc-status').value = pc.status;
+    document.getElementById('pc-cpu').value = pc.cpu || '';
+    document.getElementById('pc-placa').value = pc.placa_mae || '';
+    document.getElementById('pc-ram').value = pc.ram || '';
+    document.getElementById('pc-armazenamento').value = pc.armazenamento || '';
+    document.getElementById('pc-fonte').value = pc.fonte || '';
+    document.getElementById('pc-monitor').value = pc.monitor || '';
+    document.getElementById('pc-obs').value = pc.observacoes || '';
+
+    document.getElementById('btn-delete-pc').style.display = 'inline-block';
+    document.getElementById('log-section').style.display = 'block';
+    document.getElementById('log-data').value = new Date().toISOString().split('T')[0];
+    document.getElementById('log-status').value = pc.status;
+
+    renderizarLogs(pc.id);
+    document.getElementById('pc-modal').classList.add('open');
+  }
+
+  function renderizarLogs(pcId) {
+    const listEl = document.getElementById('log-list');
+    const pcLogs = logs.filter(l => String(l.pc_id) === String(pcId)).reverse();
+    if (pcLogs.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.85rem;">Nenhuma manutenção registrada ainda.</div>`;
+      return;
+    }
+    listEl.innerHTML = pcLogs.map(l => `
+      <div class="log-item">
+        <div class="log-meta">${l.data} • <b>${l.tipo}</b> • Status: ${l.status_resultante}</div>
+        <div><strong>${l.peca}</strong>${(l.de_valor || l.para_valor) ? `: ${l.de_valor || '—'} → ${l.para_valor || '—'}` : ''}</div>
+        ${l.descricao ? `<div style="color:#475569; margin-top:3px;">${l.descricao}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function fecharModal() {
+    document.getElementById('pc-modal').classList.remove('open');
+  }
+
+  async function postarAcao(payload) {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  }
+
+  async function salvarPc(e) {
+    e.preventDefault();
+    const id = document.getElementById('pc-id').value || ('PC-' + Date.now());
+    const pc = {
+      id,
+      nome: document.getElementById('pc-nome').value.trim(),
+      setor: document.getElementById('pc-setor').value,
+      status: document.getElementById('pc-status').value,
+      cpu: document.getElementById('pc-cpu').value.trim(),
+      placa_mae: document.getElementById('pc-placa').value.trim(),
+      ram: document.getElementById('pc-ram').value.trim(),
+      armazenamento: document.getElementById('pc-armazenamento').value.trim(),
+      fonte: document.getElementById('pc-fonte').value.trim(),
+      monitor: document.getElementById('pc-monitor').value.trim(),
+      perifericos: '',
+      observacoes: document.getElementById('pc-obs').value.trim()
+    };
+
+    toast("Salvando...");
+    try {
+      const r = await postarAcao({ action: 'savePc', pc });
+      if (!r.ok) throw new Error(r.error);
+      toast("Computador salvo!");
+      await carregarDados();
+      fecharModal();
+    } catch (err) {
+      toast("Erro ao salvar: " + err.message);
+    }
+  }
+
+  async function excluirPc() {
+    if (!pcAtualId) return;
+    if (!confirm("Deseja realmente excluir este computador?")) return;
+    toast("Excluindo...");
+    try {
+      const r = await postarAcao({ action: 'deletePc', id: pcAtualId });
+      if (!r.ok) throw new Error(r.error);
+      toast("Excluído!");
+      await carregarDados();
+      fecharModal();
+    } catch (err) {
+      toast("Erro: " + err.message);
+    }
+  }
+
+  async function salvarLog(e) {
+    e.preventDefault();
+    const pc = pcs.find(p => String(p.id) === String(pcAtualId));
+    if (!pc) return;
+    const log = {
+      id: 'LOG-' + Date.now(),
+      pc_id: pc.id,
+      pc_nome: pc.nome,
+      setor: pc.setor,
+      data: document.getElementById('log-data').value,
+      tipo: document.getElementById('log-tipo').value,
+      peca: document.getElementById('log-peca').value.trim(),
+      de_valor: document.getElementById('log-de').value.trim(),
+      para_valor: document.getElementById('log-para').value.trim(),
+      status_resultante: document.getElementById('log-status').value,
+      descricao: document.getElementById('log-desc').value.trim()
+    };
+
+    toast("Registrando manutenção...");
+    try {
+      const r = await postarAcao({ action: 'addLog', log });
+      if (!r.ok) throw new Error(r.error);
+      toast("Manutenção registrada!");
+      document.getElementById('log-form').reset();
+      document.getElementById('log-data').value = new Date().toISOString().split('T')[0];
+      await carregarDados();
+      abrirPc(pc.id);
+    } catch (err) {
+      toast("Erro: " + err.message);
+    }
+  }
+
+  montarAbasESelects();
+  carregarDados();
+</script>
+</body>
+</html>
