@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inventário e Manutenção de TI</title>
+  <title>Inventário e Manutenção de TI — Grau</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-ti.png" />
+  <link rel="shortcut icon" type="image/png" href="./favicon-ti.png" />
+  <link rel="apple-touch-icon" href="./favicon-ti.png" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -34,15 +37,29 @@
     header {
       background: #0f172a;
       color: #fff;
-      padding: 16px 24px;
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header .sub { font-size: 0.85rem; color: #94a3b8; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand img {
+      height: 44px;
+      width: auto;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #0b1324;
+      padding: 4px 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header .sub { font-size: 0.84rem; color: #94a3b8; }
 
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -179,7 +196,6 @@
       color: var(--muted);
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -269,9 +285,12 @@
 <body>
 
 <header>
-  <div>
-    <h1>Inventário e Manutenção de TI</h1>
-    <div class="sub">Controle de hardware, trocas de peças e upgrades por setor</div>
+  <div class="brand">
+    <img src="./logo-grau-ti.png" alt="Grau Tecnologia da Informação" onerror="this.style.display='none'" />
+    <div>
+      <h1>Inventário e Manutenção de TI</h1>
+      <div class="sub">Controle de hardware, trocas de peças e upgrades por setor</div>
+    </div>
   </div>
   <div class="header-actions">
     <button class="btn-light" onclick="carregarDados()">↻ Atualizar</button>
@@ -323,7 +342,6 @@
   Sistema de Controle de TI — desenvolvido por Yuri Maia
 </footer>
 
-<!-- Modal de Ficha do Computador e Manutenções -->
 <div class="modal-backdrop" id="pc-modal">
   <div class="modal">
     <div class="modal-header">
